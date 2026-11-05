@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mangahavn – manga på norsk</title>
+<style>
+:root{
+  --red:#ba0c2f;
+  --navy:#00205b;
+  --sea:#1d4e89;
+  --white:#fffdf8;
+  --sand:#efe6d2;
+  --rope:#b89b62;
+  --ink:#10213d;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--white);
+  color:var(--ink);
+  font-family:"Hiragino Mincho ProN","Georgia","Times New Roman",serif;
+  line-height:1.8;
+}
+a{color:var(--red)}
+a:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
+
+/* 赤・白・青のストライプ */
+.stripes{
+  height:22px;
+  background:repeating-linear-gradient(90deg,
+    var(--red) 0 28px, var(--white) 28px 56px, var(--navy) 56px 84px, var(--white) 84px 112px);
+  border-block:3px solid var(--navy);
+}
+.stripes.thin{height:12px;border-width:2px}
+
+/* ナビ */
+header.site{background:var(--navy);color:var(--white)}
+.nav{
+  max-width:960px;margin:0 auto;padding:12px 20px;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+}
+.brand{font-size:1.35rem;font-weight:bold;text-decoration:none;color:var(--white);letter-spacing:.04em}
+.nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px}
+.nav ul a{color:var(--white);text-decoration:none;padding:4px 2px;border-bottom:2px solid transparent}
+.nav ul a:hover,.nav ul a[aria-current="page"]{border-bottom-color:var(--red)}
+
+/* ヒーロー：船の甲板の円窓（舷窓）風 */
+.hero{
+  background:linear-gradient(var(--sand),var(--white));
+  text-align:center;
+  padding:56px 20px 40px;
+}
+.porthole{
+  width:min(260px,70vw);aspect-ratio:1;margin:0 auto 24px;border-radius:50%;
+  border:14px solid var(--rope);
+  box-shadow:0 0 0 6px var(--navy), inset 0 0 0 4px var(--white);
+  background:
+    repeating-linear-gradient(0deg,transparent 0 18px,rgba(255,255,255,.18) 18px 20px),
+    linear-gradient(var(--sea),var(--navy));
+  display:grid;place-items:center;
+  font-size:clamp(4rem,16vw,6.5rem);
+  color:var(--white);
+}
+.hero h1{margin:0;font-size:clamp(2.4rem,8vw,4rem);color:var(--navy);letter-spacing:.06em}
+.hero p.lead{max-width:34em;margin:12px auto 0;font-size:1.1rem}
+.btns{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.btn{
+  display:inline-block;padding:10px 24px;text-decoration:none;font-weight:bold;
+  border:3px solid var(--navy);border-radius:4px;
+}
+.btn.primary{background:var(--red);border-color:var(--red);color:var(--white)}
+.btn.primary:hover{background:var(--navy);border-color:var(--navy)}
+.btn.ghost{background:var(--white);color:var(--navy)}
+.btn.ghost:hover{background:var(--navy);color:var(--white)}
+
+/* 波 */
+.wave{display:block;width:100%;height:36px;color:var(--navy)}
+
+main{max-width:960px;margin:0 auto;padding:0 20px 56px}
+section{padding-top:44px}
+h2{
+  margin:0 0 18px;font-size:1.6rem;color:var(--navy);
+  padding-bottom:8px;border-bottom:4px double var(--rope);
+}
+
+/* 3つの入口 */
+.harbors{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.dock{
+  background:var(--white);border:3px solid var(--navy);border-radius:4px;
+  padding:0 0 18px;overflow:hidden;
+}
+.dock .stripes{height:10px;border:0;border-bottom:3px solid var(--navy)}
+.dock h3{margin:14px 18px 4px;font-size:1.2rem;color:var(--red)}
+.dock p{margin:0 18px 10px;font-size:.98rem}
+.dock a.go{margin:0 18px;font-weight:bold}
+
+/* 船長について */
+.about{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;background:var(--sand);padding:22px;border-left:10px solid var(--red)}
+.about .badge{font-size:3.2rem;line-height:1}
+.about p{margin:0}
+
+footer{background:var(--navy);color:var(--white);text-align:center;padding:0 20px 28px}
+footer p{margin:18px 0 0;font-size:.92rem}
+
+@media (max-width:560px){
+  .about{grid-template-columns:1fr;text-align:center}
+}
+@media (prefers-reduced-motion:no-preference){
+  .porthole span{display:inline-block;animation:bob 4s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(-4px) rotate(-4deg)}50%{transform:translateY(5px) rotate(4deg)}}
+}
+</style>
+</head>
+<body>
+
+<div class="stripes" aria-hidden="true"></div>
+<header class="site">
+  <nav class="nav" aria-label="Hovedmeny">
+    <a class="brand" href="index.html">⚓ Mangahavn</a>
+    <ul>
+      <li><a href="index.html" aria-current="page">Hjem</a></li>
+      <li><a href="translation.html">Oversettelseslogg</a></li>
+      <li><a href="blog.html">Dagbok</a></li>
+      <li><a href="gallery.html">Galleri</a></li>
+      <li><a href="contact.html">Kontakt</a></li>
+    </ul>
+  </nav>
+</header>
+
+<div class="hero">
+  <div class="porthole" aria-hidden="true"><span>⚓</span></div>
+  <h1>Mangahavn</h1>
+  <p class="lead">Velkommen om bord! Her legger jeg til kai med manga og illustrasjoner på norsk, tegnet i Japan.</p>
+  <div class="btns">
+    <a class="btn primary" href="gallery.html">Se galleriet</a>
+    <a class="btn ghost" href="blog.html">Les dagboken</a>
+  </div>
+</div>
+
+<svg class="wave" viewBox="0 0 1200 36" preserveAspectRatio="none" aria-hidden="true">
+  <path fill="currentColor" d="M0 18 Q75 0 150 18 T300 18 T450 18 T600 18 T750 18 T900 18 T1050 18 T1200 18 V36 H0Z"/>
+</svg>
+<div class="stripes thin" aria-hidden="true"></div>
+
+<main>
+  <section aria-labelledby="havner">
+    <h2 id="havner">Velg havn</h2>
+    <div class="harbors">
+      <article class="dock">
+        <div class="stripes" aria-hidden="true"></div>
+        <h3>Galleri</h3>
+        <p>Manga og illustrasjoner. Nye sider legges ut her først.</p>
+        <a class="go" href="gallery.html">Gå til galleriet</a>
+      </article>
+      <article class="dock">
+        <div class="stripes" aria-hidden="true"></div>
+        <h3>Oversettelseslogg</h3>
+        <p>Hvordan jeg oversetter manga til norsk, ord for ord.</p>
+        <a class="go" href="translation.html">Åpne loggen</a>
+      </article>
+      <article class="dock">
+        <div class="stripes" aria-hidden="true"></div>
+        <h3>Dagbok</h3>
+        <p>Korte innlegg med dato, som i et skipsjournal.</p>
+        <a class="go" href="blog.html">Les dagboken</a>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="om">
+    <h2 id="om">Om tegneren</h2>
+    <div class="about">
+      <div class="badge" aria-hidden="true">⚓</div>
+      <p>Jeg tegner manga og illustrasjoner, og jeg øver på å fortelle historiene mine på norsk. Språket er nytt for meg, så si gjerne fra hvis du finner en feil. Jeg lærer mer for hver side.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="stripes" aria-hidden="true" style="margin:0 -20px"></div>
+  <p>⚓ Mangahavn · Alle tegninger og tekster tilhører tegneren.</p>
+</footer>
+
+</body>
+</html>
