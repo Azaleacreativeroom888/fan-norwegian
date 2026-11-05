@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oversettelseslogg – Mangahavn</title>
+<script>document.documentElement.classList.add('js');</script>
+<style>
+:root{
+  --red:#ba0c2f; --navy:#00205b; --sea:#1d4e89; --white:#fffdf8;
+  --sand:#efe6d2; --sand-dk:#dccfae; --rope:#b89b62; --ink:#10213d;
+  --shadow:rgba(16,33,61,.2);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--white);color:var(--ink);
+  font-family:"Hiragino Mincho ProN","Georgia","Times New Roman",serif;line-height:1.8;
+}
+
+/* 赤・白・紺のストライプ */
+.stripes{
+  height:18px;
+  background:repeating-linear-gradient(90deg,
+    var(--red) 0 28px,var(--white) 28px 56px,var(--navy) 56px 84px,var(--white) 84px 112px);
+  border-block:3px solid var(--navy);
+}
+
+/* NAV */
+nav{
+  background:var(--navy);display:flex;align-items:center;justify-content:space-between;
+  padding:0 2.5rem;height:64px;position:sticky;top:0;z-index:100;
+  box-shadow:0 4px 16px var(--shadow);border-bottom:4px solid var(--red);
+}
+.nav-logo{color:var(--white);font-size:1.4rem;font-weight:bold;letter-spacing:.04em;text-decoration:none}
+.nav-links{display:flex;gap:1.6rem}
+.nav-links a{
+  color:var(--white);text-decoration:none;font-size:.95rem;font-weight:bold;padding:4px 0;
+  border-bottom:2px solid transparent;transition:border-color .25s;
+}
+.nav-links a:hover,.nav-links a.active{border-color:var(--red)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.nav-hamburger{display:none;flex-direction:column;justify-content:center;gap:5px;background:none;border:none;cursor:pointer;padding:4px}
+.nav-hamburger span{display:block;width:26px;height:3px;background:var(--white);border-radius:2px;transition:transform .3s,opacity .3s}
+.nav-hamburger.open span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+.nav-hamburger.open span:nth-child(2){opacity:0}
+.nav-hamburger.open span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+@media (max-width:640px){
+  nav{padding:0 1.2rem}
+  .nav-hamburger{display:flex}
+  .nav-links{
+    display:none;position:fixed;top:64px;left:0;right:0;background:var(--navy);
+    flex-direction:column;gap:0;border-bottom:4px solid var(--red);box-shadow:0 8px 24px var(--shadow);z-index:150;
+  }
+  .nav-links.open{display:flex}
+  .nav-links a{padding:1rem 1.5rem;border-bottom:1px solid rgba(255,255,255,.18)}
+  .nav-links a:last-child{border-bottom:none}
+}
+
+/* PAGE HEADER */
+.page-header{
+  background:var(--sea);color:var(--white);text-align:center;
+  padding:2.8rem 1.5rem 2.4rem;position:relative;overflow:hidden;
+}
+.page-header::before{
+  content:'翻訳 訳 注 訳 翻訳 注 翻訳 訳 注';
+  position:absolute;bottom:-8px;left:0;right:0;font-size:5rem;opacity:.07;
+  letter-spacing:10px;line-height:1;white-space:nowrap;overflow:hidden;
+}
+.page-header h1{font-size:2.4rem;letter-spacing:.05em;position:relative}
+.page-header p{opacity:.9;margin-top:.4rem;position:relative}
+
+/* LAYOUT */
+.layout{max-width:1060px;margin:3rem auto 5rem;padding:0 2rem;display:flex;gap:2.4rem;align-items:flex-start}
+.main-col{flex:3;min-width:0}
+.sidebar-col{flex:1;min-width:200px}
+
+/* SIDEBAR */
+.sidebar-block{
+  background:var(--white);border:3px solid var(--navy);border-radius:4px;
+  box-shadow:4px 4px 0 var(--sand-dk);padding:1.3rem;position:sticky;top:84px;
+}
+.sidebar-block h3{
+  font-size:.95rem;color:var(--red);margin-bottom:1rem;padding-bottom:.6rem;border-bottom:4px double var(--rope);
+}
+.sidebar-link{
+  display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--navy);
+  font-size:.92rem;font-weight:bold;padding:.65rem .5rem;border-bottom:1px dashed var(--sand-dk);
+  transition:background .2s,padding-left .2s;
+}
+.sidebar-link:last-child{border-bottom:none}
+.sidebar-link::before{content:'⚓';font-size:.8rem;flex-shrink:0}
+.sidebar-link:hover{background:var(--sand);padding-left:.9rem;color:var(--red)}
+
+.back-link{
+  display:inline-block;color:var(--red);text-decoration:none;font-weight:bold;
+  font-size:.92rem;margin-bottom:2rem;padding:6px 0;border-bottom:2px solid transparent;
+}
+.back-link:hover{border-color:var(--red)}
+
+/* NOTE CARD */
+.note-card{
+  background:var(--white);border:3px solid var(--navy);border-radius:4px;
+  box-shadow:5px 5px 0 var(--sand-dk);margin-bottom:2.2rem;overflow:hidden;
+}
+.note-card .stripes{height:10px;border:0;border-bottom:3px solid var(--navy)}
+.note-header{background:var(--navy);color:var(--white);padding:1rem 1.5rem;display:flex;align-items:flex-start;gap:1rem}
+.note-number{
+  background:var(--white);color:var(--navy);font-weight:bold;font-size:.9rem;
+  border-radius:50%;width:32px;height:32px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  border:3px solid var(--red);
+}
+.note-jp{font-size:1.15rem;line-height:1.6}
+.note-jp small{display:block;font-size:.8rem;opacity:.7;margin-top:3px}
+.note-no{
+  background:var(--red);color:var(--white);padding:.9rem 1.5rem .9rem 4.2rem;
+  font-size:1.08rem;line-height:1.6;position:relative;border-bottom:3px solid var(--navy);
+}
+.note-no::before{content:'🇳🇴';position:absolute;left:1.4rem;top:50%;transform:translateY(-50%);font-size:1.3rem}
+
+.toggle-btn{
+  background:none;border:none;color:var(--navy);cursor:pointer;font:inherit;font-size:.86rem;font-weight:bold;
+  padding:.7rem 1.5rem;width:100%;text-align:left;display:flex;align-items:center;gap:.5rem;
+}
+.toggle-btn:hover{background:var(--sand)}
+.toggle-btn .arrow{font-size:.7rem;margin-left:auto}
+.note-body{display:none;padding:1.3rem 1.5rem;border-top:1px solid var(--sand-dk)}
+.note-body.open{display:block}
+.breakdown-title{
+  font-size:.9rem;font-weight:bold;color:var(--red);margin-bottom:1rem;padding-bottom:.4rem;border-bottom:4px double var(--rope);
+}
+.word-row{display:grid;grid-template-columns:170px 1fr;gap:.4rem 1.2rem;margin-bottom:.85rem;align-items:start}
+.word-no{font-weight:bold;color:var(--red);font-size:1rem;line-height:1.5}
+.word-desc{font-size:.92rem;line-height:1.75}
+.word-desc .jp-ref{opacity:.75;font-size:.86rem}
+.grammar{
+  display:inline-block;background:var(--sand);color:var(--navy);border:1px solid var(--rope);
+  border-radius:2px;font-size:.74rem;font-weight:bold;padding:0 7px;margin-left:4px;vertical-align:middle;
+}
+.word-row + .word-row{border-top:1px dashed var(--sand-dk);padding-top:.85rem}
+
+footer{background:var(--navy);color:var(--white);text-align:center;padding:0 1rem 2rem}
+footer .stripes{margin:0 -1rem 1.6rem}
+.footer-logo{font-size:1.4rem;font-weight:bold;margin-bottom:.4rem}
+.footer-links{display:flex;gap:1.2rem;justify-content:center;margin:.8rem 0;flex-wrap:wrap}
+.footer-links a{color:var(--white)}
+footer p.small{opacity:.75;font-size:.84rem}
+
+html.js .reveal{opacity:0;transform:translateY(18px);transition:opacity .5s ease,transform .5s ease}
+html.js .revealed{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){html.js .reveal{opacity:1;transform:none;transition:none}}
+
+@media (max-width:760px){
+  .layout{flex-direction:column;padding:0 1.2rem}
+  .sidebar-col{width:100%}
+  .sidebar-block{position:static}
+  .word-row{grid-template-columns:1fr;gap:.2rem}
+  .note-header{flex-direction:column;gap:.5rem}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">⚓ Mangahavn</a>
+  <button class="nav-hamburger" id="navHamburger" aria-label="Meny"><span></span><span></span><span></span></button>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html">Hjem</a>
+    <a href="translation.html" class="active">Oversettelseslogg</a>
+    <a href="blog.html">Dagbok</a>
+    <a href="gallery.html">Galleri</a>
+    <a href="contact.html">Kontakt</a>
+  </div>
+</nav>
+
+<div class="stripes" aria-hidden="true"></div>
+<div class="page-header">
+  <h1>⚓ Oversettelseslogg</h1>
+  <p>Japansk original → norsk oversettelse + ordanalyse</p>
+</div>
+<div class="stripes" aria-hidden="true"></div>
+
+<div class="layout">
+
+  <div class="main-col">
+
+    <a class="back-link" href="index.html">← Hjem</a>
+
+    <!-- NOTE ★：小説翻訳 -->
+    <div class="note-card reveal">
+      <div class="stripes" aria-hidden="true"></div>
+      <div class="note-header">
+        <div class="note-number">★</div>
+        <div class="note-jp">
+          「私の人生は、その瞬間から始まったような気がする。」
+          <small>小説翻訳 / Romanoversettelse</small>
+        </div>
+      </div>
+      <div class="note-no">«Det føles som om livet mitt begynte i det øyeblikket.»</div>
+      <button class="toggle-btn" onclick="toggleNote(this)" aria-expanded="true">
+        <span>🔍 Ordanalyse og grammatikk</span><span class="arrow">▲</span>
+      </button>
+      <div class="note-body open">
+        <div class="breakdown-title">Ordanalyse</div>
+        <div class="word-row">
+          <div class="word-no">Det føles</div>
+          <div class="word-desc">
+            「〜という気がする」「〜と感じられる」<br>
+            <em>føle</em>（感じる）に <em>-s</em> がついた形（s-passiv）で、「自然とそう感じられる」ニュアンスになる。
+            <span class="grammar">presens</span><br>
+            <span class="jp-ref">「Jeg føler at ...」でも「私は〜と感じる」と言えるが、<em>Det føles</em> のほうが少し柔らかい。</span>
+          </div>
+        </div>
+        <div class="word-row">
+          <div class="word-no">som om</div>
+          <div class="word-desc">
+            「まるで〜かのように」英語の "as if" に近い。<br>
+            <em>som om</em> の後ろは過去形（preteritum）を使うのが普通。だから現在形ではなく <em>begynte</em> になる。
+          </div>
+        </div>
+        <div class="word-row">
+          <div class="word-no">livet mitt</div>
+          <div class="word-desc">
+            「私の人生」<br>
+            <em>liv</em>（人生）に <em>-et</em> がついて「その人生」（定冠詞の形）。<br>
+            所有詞は名詞のあとに置く。<em>liv</em> は中性名詞なので <em>mitt</em>。<br>
+            <span class="jp-ref">男性名詞・女性名詞なら <em>min</em> / <em>mi</em>（例：<em>vennen min</em>「私の友だち」）</span>
+          </div>
+        </div>
+        <div class="word-row">
+          <div class="word-no">begynte</div>
+          <div class="word-desc">
+            動詞 <em>begynne</em>（始まる）の過去形。
+            <span class="grammar">preteritum</span>
+          </div>
+        </div>
+        <div class="word-row">
+          <div class="word-no">i det øyeblikket</div>
+          <div class="word-desc">
+            「その瞬間に」<br>
+            <em>i</em> = 〜に ／ <em>det</em> = その ／ <em>øyeblikk</em> = 瞬間（＋ <em>-et</em> で定冠詞）<br>
+            <span class="jp-ref"><em>det</em> を前につける場合も、名詞は定冠詞の形（<em>øyeblikket</em>）にする。</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTE 1 -->
+    <div class="note-card reveal">
+      <div class="stripes" aria-hidden="true"></div>
+      <div class="note-header">
+        <div class="note-number">1</div>
+        <div class="note-jp">
+          「よし！河童を捕まえて一攫千金目指すぞ！」
+          <small>Originaltekst / Japansk dialog</small>
+        </div>
+      </div>
+      <div class="note-no">«Greit! Jeg skal fange en kappa og bli rik over natten!»</div>
+      <button class="toggle-btn" onclick="toggleNote(this)" aria-expanded="true">
+        <span>🔍 Ordanalyse og grammatikk</span><span class="arrow">▲</span>
+      </button>
+      <div class="note-body open">
+        <div class="breakdown-title">Ordanalyse</div>
+        <div class="word-row">
+          <div class="word-no">Greit!</div>
+          <div class="word-desc">
+            「よし！」に近い掛け声。<br>
+            <span class="jp-ref">英語の "Alright!" や "Okay!" に相当。</span>
+          </div>
+        </div>
+        <div class="word-row">
+          <div class="word-no">Jeg skal fange</div>
+          <div class="word-desc">
+            「捕まえるぞ！」<br>
+            <em>skal</em> + 動詞の原形で、「〜するぞ」という意志・予定を表す。
+            <span class="grammar">skal + infinitiv</span><br>
+            <span class="jp-ref">ノルウェー語には専用の未来形がなく、<em>skal</em> や <em>vil</em> で未来を表す。助動詞のあとの動詞（<em>fange</em>）には <em>å</em> をつけない。</span>
+          </div>
+        </div>
+        <div class="word-row">
+          <div class="word-no">en kappa</div>
+          <div class="word-desc">
+            「河童を」<br>
+            <em>en</em> = 不定冠詞（男性・通性）。日本文化由来なので <em>kappa</em> とそのまま使うのが自然。<br>
+            <span class="jp-ref">必要なら <em>et japansk sagnvesen</em>（日本の伝説の生き物）と注記できる。</span>
+          </div>
+        </div>
+        <div class="word-row">
+          <div class="word-no">og bli rik</div>
+          <div class="word-desc">
+            「金持ちになる」<br>
+            <em>og</em> = 〜と、そして ／ <em>bli</em> = 〜になる ／ <em>rik</em> = 裕福な<br>
+            <span class="jp-ref"><em>skal</em> のあとなので、<em>bli</em> も原形のまま。</span>
+          </div>
+        </div>
+        <div class="word-row">
+          <div class="word-no">over natten</div>
+          <div class="word-desc">
+            「一攫千金」「一夜にして」のニュアンス。自然なノルウェー語の慣用句。<br>
+            <span class="jp-ref"><em>over</em> = 〜を越えて ／ <em>natt</em> = 夜（＋ <em>-en</em> で定冠詞）</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTE 2 -->
+    <div class="note-card reveal">
+      <div class="stripes" aria-hidden="true"></div>
+      <div class="note-header">
+        <div class="note-number">2</div>
+        <div class="note-jp">
+          「借金作ってなにしてるの？」
+          <small>Originaltekst / Japansk dialog</small>
+        </div>
+      </div>
+      <div class="note-no">«Du har stiftet gjeld! Hva er det du driver med?»</div>
+      <button class="toggle-btn" onclick="toggleNote(this)" aria-expanded="true">
+        <span>🔍 Ordanalyse og grammatikk</span><span class="arrow">▲</span>
+      </button>
+      <div class="note-body open">
+        <div class="breakdown-title">Ordanalyse</div>
+        <div class="word-row">
+          <div class="word-no">Du har stiftet</div>
+          <div class="word-desc">
+            「〜した」
+            <span class="grammar">perfektum</span><br>
+            <em>har</em> = <em>ha</em>（持つ）の現在形 ／ <em>stiftet</em> = <em>stifte</em> の過去分詞<br>
+            <em>stifte</em> は「設立する」の意味もあるが、<em>stifte gjeld</em> で「借金を作る」。<br>
+            <span class="jp-ref">har + 過去分詞 = 現在完了（〜した）</span>
+          </div>
+        </div>
+        <div class="word-row">
+          <div class="word-no">gjeld</div>
+          <div class="word-desc">
+            「借金」<br>
+            数えない名詞として使うので、<em>en gjeld</em> のように冠詞をつけない。
+          </div>
+        </div>
+        <div class="word-row">
+          <div class="word-no">Hva</div>
+          <div class="word-desc">
+            「何」疑問詞。<br>
+            <span class="jp-ref">英語の "what" に相当。</span>
+          </div>
+        </div>
+        <div class="word-row">
+          <div class="word-no">er det du driver med</div>
+          <div class="word-desc">
+            「いったい何をやってるの？」<br>
+            <em>drive med</em> = 〜をやっている。前置詞 <em>med</em> は文末に残る。<br>
+            <em>Hva er det du ...?</em> と強調の形にすると、問い詰めるニュアンスが出る。<br>
+            <span class="jp-ref">ノルウェー語には進行形がなく、現在形（<em>driver</em>）だけで「〜しているところ」も表せる。<span class="grammar">presens</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTE 3 -->
+    <div class="note-card reveal">
+      <div class="stripes" aria-hidden="true"></div>
+      <div class="note-header">
+        <div class="note-number">3</div>
+        <div class="note-jp">
+          「あんたなんか人間じゃない」
+          <small>Originaltekst / Japansk dialog</small>
+        </div>
+      </div>
+      <div class="note-no">«Du er ikke engang et menneske.»</div>
+      <button class="toggle-btn" onclick="toggleNote(this)" aria-expanded="true">
+        <span>🔍 Ordanalyse og grammatikk</span><span class="arrow">▲</span>
+      </button>
+      <div class="note-body open">
+        <div class="breakdown-title">Ordanalyse</div>
+        <div class="word-row">
+          <div class="word-no">Du</div>
+          <div class="word-desc">
+            「あなたは」<br>
+            ノルウェー語は主語を省略できないので、<em>Du</em> を必ず入れる。
+            <span class="jp-ref">「あんた」の乱暴さは、<em>Du</em> と語気の強さで出す。</span>
+          </div>
+        </div>
+        <div class="word-row">
+          <div class="word-no">er</div>
+          <div class="word-desc">
+            「〜である」<br>
+            動詞 <em>være</em> の現在形。
+            <span class="grammar">presens</span><br>
+            <span class="jp-ref">人称で形が変わらず、jeg / du / han など全員 <em>er</em>。</span>
+          </div>
+        </div>
+        <div class="word-row">
+          <div class="word-no">ikke</div>
+          <div class="word-desc">
+            否定「〜ない」。動詞のあとに置く。 <span class="grammar">negasjon</span>
+          </div>
+        </div>
+        <div class="word-row">
+          <div class="word-no">engang</div>
+          <div class="word-desc">
+            「〜ですらない／〜さえない」<br>
+            <em>ikke engang</em> で "not even"。
+            <span class="jp-ref">「〜なんか」の見下す感じを出す強調の副詞。</span>
+          </div>
+        </div>
+        <div class="word-row">
+          <div class="word-no">et menneske</div>
+          <div class="word-desc">
+            「人間」<br>
+            <em>menneske</em> は中性名詞なので、不定冠詞は <em>et</em>。
+            <span class="grammar">substantiv (n)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 追加ノートはここにコピペで増やす -->
+
+  </div><!-- /main-col -->
+
+  <aside class="sidebar-col">
+    <div class="sidebar-block">
+      <h3>📂 メニュー</h3>
+      <a class="sidebar-link" href="grammar.html">文法ノート</a>
+      <a class="sidebar-link" href="novel.html">小説翻訳</a>
+      <a class="sidebar-link" href="studyblog.html">勉強のひとことブログ</a>
+      <a class="sidebar-link" href="dictionary.html">辞書</a>
+    </div>
+  </aside>
+
+</div><!-- /layout -->
+
+<footer>
+  <div class="stripes" aria-hidden="true"></div>
+  <div class="footer-logo">⚓ Mangahavn</div>
+  <div class="footer-links">
+    <a href="index.html">Hjem</a>
+    <a href="translation.html">Oversettelseslogg</a>
+    <a href="blog.html">Dagbok</a>
+    <a href="gallery.html">Galleri</a>
+    <a href="contact.html">Kontakt</a>
+  </div>
+  <p class="small">© 2026 Mangahavn · Laget med ❤️ og litt brunost</p>
+</footer>
+
+<script>
+  function toggleNote(btn){
+    const body = btn.nextElementSibling;
+    const open = body.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open);
+    btn.querySelector('.arrow').textContent = open ? '▲' : '▼';
+  }
+  const hbBtn = document.getElementById('navHamburger');
+  const hbLinks = document.getElementById('navLinks');
+  hbBtn.addEventListener('click', () => {
+    hbBtn.classList.toggle('open');
+    hbLinks.classList.toggle('open');
+  });
+  hbLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    hbBtn.classList.remove('open');
+    hbLinks.classList.remove('open');
+  }));
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('revealed'); });
+  }, { threshold: .1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
