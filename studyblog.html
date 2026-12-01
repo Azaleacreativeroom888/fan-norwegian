@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>勉強のひとことブログ – Mangahavn</title>
+<style>
+:root{
+  --red:#ba0c2f; --navy:#00205b; --sea:#1d4e89; --white:#fffdf8;
+  --sand:#efe6d2; --sand-dk:#dccfae; --rope:#b89b62; --ink:#10213d;
+  --shadow:rgba(16,33,61,.2);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--white);color:var(--ink);overflow-x:hidden;
+  font-family:"Hiragino Mincho ProN","Georgia","Times New Roman",serif;line-height:1.8;
+}
+a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+
+/* 赤・白・紺のストライプ */
+.stripes{
+  height:18px;
+  background:repeating-linear-gradient(90deg,
+    var(--red) 0 28px,var(--white) 28px 56px,var(--navy) 56px 84px,var(--white) 84px 112px);
+  border-block:3px solid var(--navy);
+}
+
+/* NAV */
+nav{
+  background:var(--navy);display:flex;align-items:center;justify-content:space-between;
+  padding:0 2.5rem;height:64px;position:sticky;top:0;z-index:100;
+  box-shadow:0 4px 16px var(--shadow);border-bottom:4px solid var(--red);
+}
+.nav-logo{color:var(--white);font-size:1.4rem;font-weight:bold;letter-spacing:.04em;text-decoration:none}
+.nav-links{display:flex;gap:1.6rem}
+.nav-links a{
+  color:var(--white);text-decoration:none;font-size:.95rem;font-weight:bold;padding:4px 0;
+  border-bottom:2px solid transparent;transition:border-color .25s;
+}
+.nav-links a:hover,.nav-links a.active{border-color:var(--red)}
+.nav-hamburger{display:none;flex-direction:column;justify-content:center;gap:5px;background:none;border:none;cursor:pointer;padding:4px}
+.nav-hamburger span{display:block;width:26px;height:3px;background:var(--white);border-radius:2px;transition:transform .3s,opacity .3s}
+.nav-hamburger.open span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+.nav-hamburger.open span:nth-child(2){opacity:0}
+.nav-hamburger.open span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+@media (max-width:640px){
+  nav{padding:0 1.2rem}
+  .nav-hamburger{display:flex}
+  .nav-links{
+    display:none;position:fixed;top:64px;left:0;right:0;background:var(--navy);
+    flex-direction:column;gap:0;border-bottom:4px solid var(--red);box-shadow:0 8px 24px var(--shadow);z-index:150;
+  }
+  .nav-links.open{display:flex}
+  .nav-links a{padding:1rem 1.5rem;border-bottom:1px solid rgba(255,255,255,.18)}
+  .nav-links a:last-child{border-bottom:none}
+}
+
+/* PAGE HEADER */
+.page-header{
+  background:var(--sea);color:var(--white);text-align:center;
+  padding:2.8rem 1.5rem 2.4rem;position:relative;overflow:hidden;
+}
+.page-header::before{
+  content:'✍️ ✍️ ✍️ ✍️ ✍️ ✍️ ✍️ ✍️ ✍️ ✍️';
+  position:absolute;bottom:-6px;left:0;right:0;font-size:3.5rem;opacity:.08;
+  white-space:nowrap;overflow:hidden;letter-spacing:14px;line-height:1.6;
+}
+.page-header h1{font-size:2.3rem;letter-spacing:.04em;position:relative}
+.page-header p{opacity:.9;margin-top:.4rem;position:relative}
+
+/* ENTRIES */
+.container{max-width:760px;margin:3rem auto 5rem;padding:0 2rem;display:flex;flex-direction:column;gap:1.4rem}
+.back-link{
+  display:inline-block;align-self:flex-start;color:var(--red);text-decoration:none;font-weight:bold;
+  font-size:.92rem;padding:6px 0;border-bottom:2px solid transparent;
+}
+.back-link:hover{border-color:var(--red)}
+
+.entry-card{
+  background:var(--white);border:3px solid var(--navy);border-radius:4px;
+  box-shadow:5px 5px 0 var(--sand-dk);overflow:hidden;
+  animation:fadeUp .4s ease both;
+}
+.entry-card:nth-of-type(2){animation-delay:.05s}
+.entry-card:nth-of-type(3){animation-delay:.1s}
+.entry-card:nth-of-type(4){animation-delay:.15s}
+.entry-card .stripes{height:10px;border:0;border-bottom:3px solid var(--navy)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.entry-card{animation:none}}
+
+.entry-header{background:var(--sand);border-bottom:3px solid var(--navy);padding:9px 18px}
+.entry-date{font-size:1rem;font-weight:bold;letter-spacing:1.5px;color:var(--navy)}
+.entry-body{padding:1.1rem 1.3rem 1.3rem}
+.entry-body p{font-size:.97rem;line-height:1.85}
+.entry-body strong{color:var(--red)}
+
+.section-divider{display:flex;align-items:center;gap:12px;margin:2px 0}
+.section-divider span{font-size:1rem;opacity:.55;white-space:nowrap}
+.section-divider::before,.section-divider::after{
+  content:'';flex:1;height:2px;
+  background:repeating-linear-gradient(90deg,var(--rope) 0,var(--rope) 6px,transparent 6px,transparent 12px);
+}
+
+footer{background:var(--navy);color:var(--white);text-align:center;padding:0 1rem 2rem}
+footer .stripes{margin:0 -1rem 1.6rem}
+.footer-logo{font-size:1.4rem;font-weight:bold;margin-bottom:.4rem}
+.footer-links{display:flex;gap:1.2rem;justify-content:center;margin:.8rem 0;flex-wrap:wrap}
+.footer-links a{color:var(--white)}
+footer p.small{opacity:.75;font-size:.84rem}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">⚓ Mangahavn</a>
+  <button class="nav-hamburger" id="navHamburger" aria-label="Meny"><span></span><span></span><span></span></button>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html">Hjem</a>
+    <a href="translation.html" class="active">Oversettelseslogg</a>
+    <a href="blog.html">Dagbok</a>
+    <a href="gallery.html">Galleri</a>
+    <a href="contact.html">Kontakt</a>
+  </div>
+</nav>
+
+<div class="stripes" aria-hidden="true"></div>
+<div class="page-header">
+  <h1>✍️ 勉強のひとことブログ</h1>
+  <p>Notater fra norskstudiet — 日々の勉強メモ</p>
+</div>
+<div class="stripes" aria-hidden="true"></div>
+
+<div class="container">
+
+  <a class="back-link" href="translation.html">← Oversettelseslogg に戻る</a>
+
+  <!-- サンプル：自分の日記に書き換える -->
+  <div class="entry-card">
+    <div class="stripes" aria-hidden="true"></div>
+    <div class="entry-header">
+      <span class="entry-date">2026 · 12 · 02</span>
+    </div>
+    <div class="entry-body">
+      <p>（サンプル）ここに今日の勉強のひとことを書く。たとえば <strong>«Det føles som om ...»</strong> の訳し方で迷ったこと、覚えた単語、次にやりたいことなど。</p>
+    </div>
+  </div>
+
+  <!-- 追加エントリーはここにコピペで増やす（新しい日付を上に） -->
+  <!--
+  <div class="section-divider"><span>⚓</span></div>
+  <div class="entry-card">
+    <div class="stripes" aria-hidden="true"></div>
+    <div class="entry-header">
+      <span class="entry-date">2026 · MM · DD</span>
+    </div>
+    <div class="entry-body">
+      <p>日記の内容をここに書く。</p>
+    </div>
+  </div>
+  -->
+
+</div>
+
+<footer>
+  <div class="stripes" aria-hidden="true"></div>
+  <div class="footer-logo">⚓ Mangahavn</div>
+  <div class="footer-links">
+    <a href="index.html">Hjem</a>
+    <a href="translation.html">Oversettelseslogg</a>
+    <a href="blog.html">Dagbok</a>
+    <a href="gallery.html">Galleri</a>
+    <a href="contact.html">Kontakt</a>
+  </div>
+  <p class="small">© 2026 Mangahavn · Laget med ❤️ og litt brunost</p>
+</footer>
+
+<script>
+  const btn = document.getElementById('navHamburger');
+  const links = document.getElementById('navLinks');
+  btn.addEventListener('click', () => {
+    btn.classList.toggle('open');
+    links.classList.toggle('open');
+  });
+  links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    btn.classList.remove('open');
+    links.classList.remove('open');
+  }));
+</script>
+</body>
+</html>
