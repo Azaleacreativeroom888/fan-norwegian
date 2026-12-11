@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>辞書 – Mangahavn</title>
+<style>
+:root{
+  --red:#ba0c2f; --navy:#00205b; --sea:#1d4e89; --white:#fffdf8;
+  --sand:#efe6d2; --sand-dk:#dccfae; --rope:#b89b62; --ink:#10213d;
+  --shadow:rgba(16,33,61,.2);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--white);color:var(--ink);
+  font-family:"Hiragino Mincho ProN","Georgia","Times New Roman",serif;line-height:1.8;
+}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+
+.stripes{
+  height:18px;
+  background:repeating-linear-gradient(90deg,
+    var(--red) 0 28px,var(--white) 28px 56px,var(--navy) 56px 84px,var(--white) 84px 112px);
+  border-block:3px solid var(--navy);
+}
+
+/* NAV */
+nav{
+  background:var(--navy);display:flex;align-items:center;justify-content:space-between;
+  padding:0 2.5rem;height:64px;position:sticky;top:0;z-index:100;
+  box-shadow:0 4px 16px var(--shadow);border-bottom:4px solid var(--red);
+}
+.nav-logo{color:var(--white);font-size:1.4rem;font-weight:bold;letter-spacing:.04em;text-decoration:none}
+.nav-links{display:flex;gap:1.6rem}
+.nav-links a{
+  color:var(--white);text-decoration:none;font-size:.95rem;font-weight:bold;padding:4px 0;
+  border-bottom:2px solid transparent;transition:border-color .25s;
+}
+.nav-links a:hover,.nav-links a.active{border-color:var(--red)}
+.nav-hamburger{display:none;flex-direction:column;justify-content:center;gap:5px;background:none;border:none;cursor:pointer;padding:4px}
+.nav-hamburger span{display:block;width:26px;height:3px;background:var(--white);border-radius:2px;transition:transform .3s,opacity .3s}
+.nav-hamburger.open span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+.nav-hamburger.open span:nth-child(2){opacity:0}
+.nav-hamburger.open span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+@media (max-width:640px){
+  nav{padding:0 1.2rem}
+  .nav-hamburger{display:flex}
+  .nav-links{
+    display:none;position:fixed;top:64px;left:0;right:0;background:var(--navy);
+    flex-direction:column;gap:0;border-bottom:4px solid var(--red);box-shadow:0 8px 24px var(--shadow);z-index:150;
+  }
+  .nav-links.open{display:flex}
+  .nav-links a{padding:1rem 1.5rem;border-bottom:1px solid rgba(255,255,255,.18)}
+  .nav-links a:last-child{border-bottom:none}
+}
+
+/* PAGE HEADER */
+.page-header{
+  background:var(--sea);color:var(--white);text-align:center;
+  padding:2.8rem 1.5rem 2.4rem;position:relative;overflow:hidden;
+}
+.page-header::before{
+  content:'A B C D E F G H I J K L M N O P R S T U V Y Æ Ø Å';
+  position:absolute;bottom:-8px;left:0;right:0;font-size:4rem;opacity:.07;
+  letter-spacing:8px;line-height:1;white-space:nowrap;overflow:hidden;
+}
+.page-header h1{font-size:2.4rem;letter-spacing:.05em;position:relative}
+.page-header p{opacity:.9;margin-top:.4rem;position:relative}
+
+/* LAYOUT */
+.layout{max-width:1060px;margin:3rem auto 5rem;padding:0 2rem;display:flex;gap:2.4rem;align-items:flex-start}
+.main-col{flex:3;min-width:0}
+.sidebar-col{flex:1;min-width:190px;position:sticky;top:84px}
+.sidebar-block{
+  background:var(--white);border:3px solid var(--navy);border-radius:4px;
+  box-shadow:4px 4px 0 var(--sand-dk);padding:1.3rem;
+}
+.sidebar-block h3{font-size:.95rem;color:var(--red);margin-bottom:1rem;padding-bottom:.6rem;border-bottom:4px double var(--rope)}
+.sidebar-link{
+  display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--navy);
+  font-size:.92rem;font-weight:bold;padding:.6rem .5rem;border-bottom:1px dashed var(--sand-dk);
+  transition:background .2s,padding-left .2s;
+}
+.sidebar-link:last-child{border-bottom:none}
+.sidebar-link::before{content:'⚓';font-size:.8rem;flex-shrink:0}
+.sidebar-link:hover{background:var(--sand);padding-left:.9rem;color:var(--red)}
+
+.back-link{
+  display:inline-block;color:var(--red);text-decoration:none;font-weight:bold;
+  font-size:.92rem;margin-bottom:1.2rem;padding:6px 0;border-bottom:2px solid transparent;
+}
+.back-link:hover{border-color:var(--red)}
+
+/* SEARCH */
+.search-wrap{position:relative;margin-bottom:.8rem}
+.search-input{
+  width:100%;background:var(--white);border:3px solid var(--navy);border-radius:3px;
+  box-shadow:3px 3px 0 var(--sand-dk);color:var(--ink);font:inherit;font-size:.98rem;font-weight:bold;
+  padding:12px 44px 12px 16px;
+}
+.search-input::placeholder{color:rgba(16,33,61,.4);font-weight:normal}
+.search-input:focus{border-color:var(--red)}
+.search-icon{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none}
+.result-count{font-size:.8rem;color:var(--red);font-weight:bold;letter-spacing:1px;margin-bottom:1rem;min-height:1.2rem}
+
+/* WORD CARDS */
+.word-list{display:flex;flex-direction:column;gap:.8rem}
+.word-card{
+  background:var(--white);border:3px solid var(--navy);border-radius:4px;
+  box-shadow:4px 4px 0 var(--sand-dk);overflow:hidden;position:relative;
+}
+.word-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--red)}
+.word-card.open{border-color:var(--red)}
+.word-header{
+  display:flex;align-items:center;gap:.5rem 1rem;flex-wrap:wrap;width:100%;
+  padding:.85rem 1rem .85rem 1.4rem;background:none;border:none;cursor:pointer;
+  font:inherit;color:inherit;text-align:left;
+}
+.word-header:hover{background:var(--sand)}
+.word-no-label{font-size:1.1rem;font-weight:bold;font-style:italic;color:var(--navy);flex:1;min-width:6em}
+.word-ja-label{font-size:.86rem;font-weight:bold;color:var(--red)}
+.word-pos{
+  font-size:.7rem;font-weight:bold;letter-spacing:1px;background:var(--sand);
+  color:var(--navy);border:1px solid var(--rope);padding:0 8px;border-radius:2px;
+}
+.word-arrow{font-size:1.1rem;color:var(--red);flex-shrink:0;transition:transform .2s}
+.word-card.open .word-arrow{transform:rotate(90deg)}
+.word-detail{display:none;border-top:1px dashed var(--sand-dk);margin:0 1rem 0 1.4rem}
+.word-card.open .word-detail{display:block}
+.word-meaning{padding:.9rem 0;font-size:.9rem;line-height:1.85;border-bottom:1px dashed var(--sand-dk)}
+.word-example{padding:.8rem 0 1rem;font-size:.9rem}
+.ex-no{font-style:italic;color:var(--navy);font-weight:bold;margin-bottom:4px}
+.ex-jp{color:var(--red);font-size:.85rem}
+.no-result{display:none;text-align:center;padding:2.5rem 0;color:var(--red);font-weight:bold}
+
+footer{background:var(--navy);color:var(--white);text-align:center;padding:0 1rem 2rem}
+footer .stripes{margin:0 -1rem 1.6rem}
+.footer-logo{font-size:1.4rem;font-weight:bold;margin-bottom:.4rem}
+.footer-links{display:flex;gap:1.2rem;justify-content:center;margin:.8rem 0;flex-wrap:wrap}
+.footer-links a{color:var(--white)}
+footer p.small{opacity:.75;font-size:.84rem}
+
+@media (max-width:760px){
+  .layout{flex-direction:column;padding:0 1.2rem}
+  .sidebar-col{position:static;width:100%}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">⚓ Mangahavn</a>
+  <button class="nav-hamburger" id="navHamburger" aria-label="Meny"><span></span><span></span><span></span></button>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html">Hjem</a>
+    <a href="translation.html" class="active">Oversettelseslogg</a>
+    <a href="blog.html">Dagbok</a>
+    <a href="gallery.html">Galleri</a>
+    <a href="contact.html">Kontakt</a>
+  </div>
+</nav>
+
+<div class="stripes" aria-hidden="true"></div>
+<div class="page-header">
+  <h1>📖 Ordbok</h1>
+  <p>クリックで解説・例文を表示</p>
+</div>
+<div class="stripes" aria-hidden="true"></div>
+
+<div class="layout">
+
+  <div class="main-col">
+    <a class="back-link" href="translation.html">← Oversettelseslogg に戻る</a>
+    <div class="search-wrap">
+      <input class="search-input" type="text" id="searchInput" placeholder="単語を検索…"
+             oninput="filterWords()" autocomplete="off" aria-label="単語を検索">
+      <span class="search-icon" aria-hidden="true">🔍</span>
+    </div>
+    <p class="result-count" id="resultCount" aria-live="polite"></p>
+    <div class="word-list" id="wordList"></div>
+    <p class="no-result" id="noResult">見つかりませんでした。</p>
+  </div>
+
+  <aside class="sidebar-col">
+    <div class="sidebar-block">
+      <h3>📂 メニュー</h3>
+      <a class="sidebar-link" href="grammar.html">文法ノート</a>
+      <a class="sidebar-link" href="novel.html">小説翻訳</a>
+      <a class="sidebar-link" href="studyblog.html">勉強のひとことブログ</a>
+      <a class="sidebar-link" href="dictionary.html">辞書</a>
+    </div>
+  </aside>
+
+</div>
+
+<footer>
+  <div class="stripes" aria-hidden="true"></div>
+  <div class="footer-logo">⚓ Mangahavn</div>
+  <div class="footer-links">
+    <a href="index.html">Hjem</a>
+    <a href="translation.html">Oversettelseslogg</a>
+    <a href="blog.html">Dagbok</a>
+    <a href="gallery.html">Galleri</a>
+    <a href="contact.html">Kontakt</a>
+  </div>
+  <p class="small">© 2026 Mangahavn · Laget med ❤️ og litt brunost</p>
+</footer>
+
+<script>
+  const words = [
+    { no: "liv", pos: "中性名詞",
+      ja: "人生・生命・暮らし",
+      meaning: "中性名詞なので、定冠詞は livet、「私の人生」は livet mitt（所有詞は名詞のあと、中性は mitt）になる。「生きる」は leve。",
+      exNo: "Livet mitt har forandret seg siden den dagen.",
+      exJa: "あの日から私の人生は変わった。" },
+
+    { no: "føle", pos: "動詞",
+      ja: "感じる",
+      meaning: "過去形は følte、過去分詞は følt。s をつけた føles は「（自然と）感じられる」で、Det føles som om ... で「〜という気がする」になる。",
+      exNo: "Det føles som om det var i går.",
+      exJa: "昨日のことのように感じる。" },
+
+    { no: "begynne", pos: "動詞",
+      ja: "始まる・始める",
+      meaning: "過去形は begynte、過去分詞は begynt。自動詞（始まる）にも他動詞（始める）にも使える。",
+      exNo: "Filmen begynner klokka åtte.",
+      exJa: "映画は8時に始まる。" },
+
+    { no: "øyeblikk", pos: "中性名詞",
+      ja: "瞬間",
+      meaning: "øye（目）+ blikk（まなざし）でできた語。定冠詞は øyeblikket。Et øyeblikk! で「ちょっと待って」の意味にもなる。",
+      exNo: "Vent et øyeblikk!",
+      exJa: "ちょっと待って！" },
+
+    { no: "fange", pos: "動詞",
+      ja: "捕まえる・捕獲する",
+      meaning: "過去形・過去分詞はどちらも fanget。助動詞のあとでは原形のまま使う（Jeg skal fange ...）。",
+      exNo: "Katten fanget en mus.",
+      exJa: "猫がネズミを捕まえた。" },
+
+    { no: "rik", pos: "形容詞",
+      ja: "金持ちの・豊かな",
+      meaning: "bli rik で「金持ちになる」。お金だけでなく、「豊かな自然」「濃厚な味」のような使い方もできる。",
+      exNo: "Han ble rik over natten.",
+      exJa: "彼は一夜にして金持ちになった。" },
+
+    { no: "gjeld", pos: "名詞",
+      ja: "借金・負債",
+      meaning: "数えない名詞として使い、ふつう冠詞はつけない。stifte gjeld で「借金を作る」、ha gjeld で「借金がある」。",
+      exNo: "Hun har mye gjeld.",
+      exJa: "彼女は借金がたくさんある。" },
+
+    { no: "menneske", pos: "中性名詞",
+      ja: "人間",
+      meaning: "中性名詞なので不定冠詞は et（et menneske）。複数形は mennesker、定冠詞は mennesket。",
+      exNo: "Alle mennesker er forskjellige.",
+      exJa: "人はみんな違う。" },
+
+    { no: "engang", pos: "副詞",
+      ja: "〜さえ・かつて・一度",
+      meaning: "ikke engang で「〜ですらない」（英語の not even）。肯定文では「昔、かつて」の意味にもなる。en gang と2語に分けると「1回」。",
+      exNo: "Han svarte ikke engang.",
+      exJa: "彼は返事すらしなかった。" },
+
+    { no: "drive", pos: "動詞",
+      ja: "やる・営む・追いやる",
+      meaning: "過去形は drev、過去分詞は drevet。drive med で「〜をやっている」。Hva driver du med? は「何をやってるの？」のよく使う形。",
+      exNo: "Hva driver du med?",
+      exJa: "何をやってるの？" },
+
+    { no: "over natten", pos: "表現",
+      ja: "一夜にして・あっという間に",
+      meaning: "直訳は「夜を越えて」。bli rik over natten で「一攫千金」に近いニュアンスになる。",
+      exNo: "Alt forandret seg over natten.",
+      exJa: "すべてが一夜にして変わった。" },
+
+    { no: "som om", pos: "接続詞句",
+      ja: "まるで〜かのように",
+      meaning: "英語の as if に近い。あとの動詞は過去形（preteritum）にするのが普通。",
+      exNo: "Hun så på meg som om hun kjente meg.",
+      exJa: "彼女はまるで私を知っているかのように私を見た。" },
+
+    { no: "kappa", pos: "名詞",
+      ja: "河童",
+      meaning: "日本の伝説の生き物。日本文化由来の語なので、そのまま kappa と書く。ノルウェー語の kappe（マント）とは別の語なので、必要なら et japansk sagnvesen（日本の伝説の生き物）と注記する。",
+      exNo: "Kappaen bor i elva.",
+      exJa: "河童は川に住んでいる。" },
+
+    { no: "bil", pos: "男性名詞",
+      ja: "車",
+      meaning: "en bil（複数形は biler）。日常会話では普通の「車」を指す。",
+      exNo: "Vi kjøpte en ny bil i fjor.",
+      exJa: "去年、新しい車を買った。" },
+
+    { no: "dra", pos: "動詞",
+      ja: "行く・出発する・引く",
+      meaning: "過去形は dro、過去分詞は dratt。dra til ... で「〜へ行く」。gå（歩く・行く）より、乗り物で出かけるニュアンスが強い。",
+      exNo: "Vi drar til Oslo i morgen.",
+      exJa: "私たちは明日オスロへ行く。" },
+
+    /* 追加するときはここにコピペ
+    { no: "ノルウェー語", pos: "品詞",
+      ja: "日本語訳",
+      meaning: "解説文（ダブルクォートを使いたいときはシングルクォートで囲む）",
+      exNo: "例文（ノルウェー語）",
+      exJa: "例文（日本語）" },
+    */
+  ];
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  let currentQuery = '';
+
+  function filterWords(){
+    currentQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+    const filtered = words.filter(w =>
+      !currentQuery ||
+      w.no.toLowerCase().includes(currentQuery) ||
+      w.ja.includes(currentQuery) ||
+      w.meaning.toLowerCase().includes(currentQuery)
+    );
+    renderWords(filtered);
+  }
+
+  function renderWords(list){
+    const container = document.getElementById('wordList');
+    const noResult = document.getElementById('noResult');
+    const countEl = document.getElementById('resultCount');
+    if (list.length === 0){
+      container.innerHTML = '';
+      noResult.style.display = 'block';
+      noResult.textContent = '「' + currentQuery + '」は見つかりませんでした。';
+      countEl.textContent = '';
+      return;
+    }
+    noResult.style.display = 'none';
+    countEl.textContent = list.length + ' 件';
+    container.innerHTML = list.map(w => `
+      <div class="word-card">
+        <button class="word-header" type="button" aria-expanded="false" onclick="toggleCard(this)">
+          <span class="word-no-label">${esc(w.no)}</span>
+          <span class="word-pos">${esc(w.pos)}</span>
+          <span class="word-ja-label">${esc(w.ja)}</span>
+          <span class="word-arrow" aria-hidden="true">›</span>
+        </button>
+        <div class="word-detail">
+          <div class="word-meaning">${esc(w.meaning)}</div>
+          ${w.exNo ? `
+          <div class="word-example">
+            <div class="ex-no">${esc(w.exNo)}</div>
+            <div class="ex-jp">${esc(w.exJa || '')}</div>
+          </div>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function toggleCard(btn){
+    const card = btn.parentElement;
+    const open = card.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open);
+  }
+
+  filterWords();
+
+  const hbBtn = document.getElementById('navHamburger');
+  const hbLinks = document.getElementById('navLinks');
+  hbBtn.addEventListener('click', () => {
+    hbBtn.classList.toggle('open');
+    hbLinks.classList.toggle('open');
+  });
+  hbLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    hbBtn.classList.remove('open');
+    hbLinks.classList.remove('open');
+  }));
+</script>
+</body>
+</html>
