@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文法ノート – Mangahavn</title>
+<style>
+:root{
+  --red:#ba0c2f; --navy:#00205b; --sea:#1d4e89; --white:#fffdf8;
+  --sand:#efe6d2; --sand-dk:#dccfae; --rope:#b89b62; --ink:#10213d;
+  --shadow:rgba(16,33,61,.2);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--white);color:var(--ink);
+  font-family:"Hiragino Mincho ProN","Georgia","Times New Roman",serif;line-height:1.8;
+}
+a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.stripes{
+  height:18px;
+  background:repeating-linear-gradient(90deg,
+    var(--red) 0 28px,var(--white) 28px 56px,var(--navy) 56px 84px,var(--white) 84px 112px);
+  border-block:3px solid var(--navy);
+}
+
+/* NAV */
+nav.top{
+  background:var(--navy);display:flex;align-items:center;justify-content:space-between;
+  padding:0 2.5rem;height:64px;position:sticky;top:0;z-index:100;
+  box-shadow:0 4px 16px var(--shadow);border-bottom:4px solid var(--red);
+}
+.nav-logo{color:var(--white);font-size:1.4rem;font-weight:bold;letter-spacing:.04em;text-decoration:none}
+.nav-links{display:flex;gap:1.6rem}
+.nav-links a{
+  color:var(--white);text-decoration:none;font-size:.95rem;font-weight:bold;padding:4px 0;
+  border-bottom:2px solid transparent;transition:border-color .25s;
+}
+.nav-links a:hover,.nav-links a.active{border-color:var(--red)}
+.nav-hamburger{display:none;flex-direction:column;justify-content:center;gap:5px;background:none;border:none;cursor:pointer;padding:4px}
+.nav-hamburger span{display:block;width:26px;height:3px;background:var(--white);border-radius:2px;transition:transform .3s,opacity .3s}
+.nav-hamburger.open span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+.nav-hamburger.open span:nth-child(2){opacity:0}
+.nav-hamburger.open span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+@media (max-width:640px){
+  nav.top{padding:0 1.2rem}
+  .nav-hamburger{display:flex}
+  .nav-links{
+    display:none;position:fixed;top:64px;left:0;right:0;background:var(--navy);
+    flex-direction:column;gap:0;border-bottom:4px solid var(--red);box-shadow:0 8px 24px var(--shadow);z-index:150;
+  }
+  .nav-links.open{display:flex}
+  .nav-links a{padding:1rem 1.5rem;border-bottom:1px solid rgba(255,255,255,.18)}
+  .nav-links a:last-child{border-bottom:none}
+}
+
+/* HEADER */
+.page-header{
+  background:var(--sea);color:var(--white);text-align:center;
+  padding:2.8rem 1.5rem 2.4rem;position:relative;overflow:hidden;
+}
+.page-header::before{
+  content:'文法 文法 文法 文法 文法 文法 文法 文法 文法';
+  position:absolute;bottom:-8px;left:0;right:0;font-size:5rem;opacity:.07;
+  letter-spacing:10px;line-height:1;white-space:nowrap;overflow:hidden;
+}
+.page-header h1{font-size:2.4rem;letter-spacing:.05em;position:relative}
+.page-header p{opacity:.9;margin-top:.4rem;position:relative}
+
+/* LAYOUT */
+.layout{max-width:1060px;margin:3rem auto 5rem;padding:0 2rem;display:flex;gap:2.4rem;align-items:flex-start}
+.main-col{flex:3;min-width:0}
+.toc{flex:1;min-width:190px;position:sticky;top:84px}
+.toc-inner{background:var(--white);border:3px solid var(--navy);border-radius:4px;box-shadow:4px 4px 0 var(--sand-dk);padding:1.2rem}
+.toc-inner h3{font-size:.95rem;color:var(--red);margin-bottom:.8rem;padding-bottom:.5rem;border-bottom:4px double var(--rope)}
+.toc-inner a{
+  display:flex;align-items:center;gap:.6rem;color:var(--navy);text-decoration:none;
+  font-size:.9rem;font-weight:bold;padding:.55rem .4rem;border-bottom:1px dashed var(--sand-dk);
+  transition:background .2s,padding-left .2s;
+}
+.toc-inner a:last-child{border-bottom:none}
+.toc-inner a::before{content:'⚓';font-size:.75rem;flex-shrink:0}
+.toc-inner a:hover{background:var(--sand);color:var(--red);padding-left:.7rem}
+
+.back-link{
+  display:inline-block;color:var(--red);text-decoration:none;font-weight:bold;
+  font-size:.92rem;margin-bottom:2rem;padding:6px 0;border-bottom:2px solid transparent;
+}
+.back-link:hover{border-color:var(--red)}
+
+/* SECTIONS */
+.grammar-section{margin-bottom:3rem;scroll-margin-top:84px}
+.section-heading{display:flex;align-items:center;gap:1rem;margin-bottom:1.4rem;padding-bottom:.7rem;border-bottom:4px double var(--rope)}
+.section-num{
+  background:var(--red);color:var(--white);font-weight:bold;width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:2px 2px 0 var(--navy);
+}
+.section-heading h2{font-size:1.4rem;color:var(--navy);line-height:1.3}
+.section-no{font-size:.86rem;color:var(--red);font-style:italic;display:block;margin-top:2px;font-weight:normal}
+
+.rule-card{
+  background:var(--white);border:3px solid var(--navy);border-radius:4px;
+  box-shadow:4px 4px 0 var(--sand-dk);margin-bottom:1.2rem;overflow:hidden;
+}
+.rule-title{
+  background:var(--navy);color:var(--white);padding:.65rem 1.2rem;font-size:.95rem;font-weight:bold;
+  display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;
+}
+.tag{
+  background:var(--sand);color:var(--navy);font-size:.68rem;font-weight:bold;letter-spacing:.5px;
+  padding:0 8px;border-radius:2px;margin-left:auto;border:1px solid var(--rope);
+}
+.rule-body{padding:1rem 1.2rem;font-size:.92rem;line-height:1.85;overflow-x:auto}
+.rule-body p{margin-bottom:.6rem}
+.rule-body p:last-child{margin-bottom:0}
+
+.conj-table{width:100%;border-collapse:collapse;margin:.8rem 0;font-size:.9rem;min-width:420px}
+.conj-table th{background:var(--navy);color:var(--white);padding:6px 12px;text-align:left;font-size:.82rem}
+.conj-table td{padding:6px 12px;border-bottom:1px solid var(--sand-dk);vertical-align:top}
+.conj-table tr:last-child td{border-bottom:none}
+.conj-table tr:nth-child(even) td{background:var(--sand)}
+.no{font-style:italic;color:var(--red);font-weight:bold}
+
+.example{background:var(--sand);border-left:5px solid var(--red);border-radius:0 3px 3px 0;padding:.7rem 1rem;margin:.6rem 0}
+.ex-no{font-style:italic;color:var(--navy);font-weight:bold}
+.ex-jp{font-size:.86rem;margin-top:2px}
+.point{background:#fff6dc;border:2px solid var(--rope);border-radius:3px;padding:.7rem 1rem;margin:.6rem 0;font-size:.9rem;line-height:1.75}
+.point::before{content:'💡 '}
+
+footer{background:var(--navy);color:var(--white);text-align:center;padding:0 1rem 2rem}
+footer .stripes{margin:0 -1rem 1.6rem}
+.footer-logo{font-size:1.4rem;font-weight:bold;margin-bottom:.4rem}
+.footer-links{display:flex;gap:1.2rem;justify-content:center;margin:.8rem 0;flex-wrap:wrap}
+.footer-links a{color:var(--white)}
+footer p.small{opacity:.75;font-size:.84rem}
+
+@media (max-width:760px){
+  .layout{flex-direction:column;padding:0 1.2rem}
+  .toc{position:static;width:100%}
+}
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <a class="nav-logo" href="index.html">⚓ Mangahavn</a>
+  <button class="nav-hamburger" id="navHamburger" aria-label="Meny"><span></span><span></span><span></span></button>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html">Hjem</a>
+    <a href="translation.html" class="active">Oversettelseslogg</a>
+    <a href="blog.html">Dagbok</a>
+    <a href="gallery.html">Galleri</a>
+    <a href="contact.html">Kontakt</a>
+  </div>
+</nav>
+
+<div class="stripes" aria-hidden="true"></div>
+<div class="page-header">
+  <h1>📚 文法ノート</h1>
+  <p>Norsk grammatikk — ノルウェー語（ブークモール）文法リファレンス</p>
+</div>
+<div class="stripes" aria-hidden="true"></div>
+
+<div class="layout">
+
+  <div class="main-col">
+
+    <a class="back-link" href="translation.html">← Oversettelseslogg に戻る</a>
+
+    <!-- § 1 現在形 -->
+    <section class="grammar-section" id="presens">
+      <div class="section-heading">
+        <div class="section-num">1</div>
+        <h2>現在形<span class="section-no">Presens</span></h2>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-title">基本の作り方 <span class="tag">人称で変化しない</span></div>
+        <div class="rule-body">
+          <p>不定詞（<em>å</em> + 動詞）から <em>å</em> を取り、語尾に <em>-r</em>（または <em>-er</em>）をつける。主語が jeg でも du でも de でも、形は同じ。</p>
+          <table class="conj-table">
+            <tr><th>主語</th><th>å snakke（話す）</th><th>å spise（食べる）</th><th>å bo（住む）</th></tr>
+            <tr><td>jeg / du / han・hun</td><td class="no">snakker</td><td class="no">spiser</td><td class="no">bor</td></tr>
+            <tr><td>vi / dere / de</td><td class="no">snakker</td><td class="no">spiser</td><td class="no">bor</td></tr>
+          </table>
+          <div class="example">
+            <div class="ex-no">Jeg snakker norsk.</div>
+            <div class="ex-jp">私はノルウェー語を話す。</div>
+          </div>
+          <div class="point">進行形がないので、現在形だけで「話す」「話している」の両方を表せる。<em>Hva driver du med?</em> は「何をやってるの？」。</div>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-title">よく使う不規則動詞 <span class="tag">uregelrette verb</span></div>
+        <div class="rule-body">
+          <table class="conj-table">
+            <tr><th>不定詞</th><th>現在形</th><th>意味</th></tr>
+            <tr><td class="no">å være</td><td class="no">er</td><td>〜である</td></tr>
+            <tr><td class="no">å ha</td><td class="no">har</td><td>持つ</td></tr>
+            <tr><td class="no">å gjøre</td><td class="no">gjør</td><td>する</td></tr>
+            <tr><td class="no">å gå</td><td class="no">går</td><td>歩く・行く</td></tr>
+            <tr><td class="no">å dra</td><td class="no">drar</td><td>行く・出発する</td></tr>
+          </table>
+          <div class="example">
+            <div class="ex-no">Du er ikke engang et menneske.</div>
+            <div class="ex-jp">あんたなんか人間じゃない。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-title">-s のついた動詞 <span class="tag">s-form</span></div>
+        <div class="rule-body">
+          <p>動詞に <em>-s</em> がつくと、「〜される」「自然と〜と感じられる」のような意味になる（s-passiv）。</p>
+          <table class="conj-table">
+            <tr><th>元の動詞</th><th>s 形</th><th>意味</th></tr>
+            <tr><td class="no">å føle（感じる）</td><td class="no">å føles</td><td>感じられる・〜という気がする</td></tr>
+            <tr><td class="no">å finne（見つける）</td><td class="no">å finnes</td><td>存在する・ある</td></tr>
+          </table>
+          <div class="example">
+            <div class="ex-no">Det finnes mange fjell i Norge.</div>
+            <div class="ex-jp">ノルウェーにはたくさんの山がある。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- § 2 過去形と現在完了 -->
+    <section class="grammar-section" id="fortid">
+      <div class="section-heading">
+        <div class="section-num">2</div>
+        <h2>過去形と現在完了<span class="section-no">Preteritum og perfektum</span></h2>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-title">動詞の3つの形 <span class="tag">不定詞 / 過去形 / 過去分詞</span></div>
+        <div class="rule-body">
+          <p>弱変化動詞は語尾（<em>-et</em> / <em>-te</em> / <em>-de</em>）で作る。強変化動詞は母音が変わるので、3つの形をセットで覚える。</p>
+          <table class="conj-table">
+            <tr><th>型</th><th>不定詞</th><th>過去形</th><th>過去分詞</th></tr>
+            <tr><td>弱変化 -et</td><td class="no">snakke</td><td class="no">snakket</td><td class="no">snakket</td></tr>
+            <tr><td>弱変化 -et</td><td class="no">fange</td><td class="no">fanget</td><td class="no">fanget</td></tr>
+            <tr><td>弱変化 -te</td><td class="no">spise</td><td class="no">spiste</td><td class="no">spist</td></tr>
+            <tr><td>弱変化 -te</td><td class="no">begynne</td><td class="no">begynte</td><td class="no">begynt</td></tr>
+            <tr><td>強変化</td><td class="no">skrive</td><td class="no">skrev</td><td class="no">skrevet</td></tr>
+            <tr><td>強変化</td><td class="no">drive</td><td class="no">drev</td><td class="no">drevet</td></tr>
+            <tr><td>不規則</td><td class="no">være</td><td class="no">var</td><td class="no">vært</td></tr>
+            <tr><td>不規則</td><td class="no">gå</td><td class="no">gikk</td><td class="no">gått</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-title">使い分け <span class="tag">preteritum · perfektum</span></div>
+        <div class="rule-body">
+          <p><strong>過去形</strong>：過去の一時点の出来事。「昨日」「去年」のように、いつかがはっきりしているとき。</p>
+          <div class="example">
+            <div class="ex-no">Jeg spiste pizza i går.</div>
+            <div class="ex-jp">昨日、ピザを食べた。</div>
+          </div>
+          <p><strong>現在完了</strong>：<em>har</em> + 過去分詞。今につながる過去や、経験・結果を表す。</p>
+          <div class="example">
+            <div class="ex-no">Du har stiftet gjeld!</div>
+            <div class="ex-jp">借金作ったな！</div>
+          </div>
+          <div class="point"><em>som om</em>（まるで〜かのように）のあとは過去形を使う。<br>
+          例：<em>Det føles som om livet mitt begynte i det øyeblikket.</em></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- § 3 未来の表し方・助動詞 -->
+    <section class="grammar-section" id="framtid">
+      <div class="section-heading">
+        <div class="section-num">3</div>
+        <h2>未来の表し方と助動詞<span class="section-no">Framtid og modale hjelpeverb</span></h2>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-title">未来を表す3つの形 <span class="tag">専用の未来形はない</span></div>
+        <div class="rule-body">
+          <table class="conj-table">
+            <tr><th>形</th><th>ニュアンス</th><th>例</th></tr>
+            <tr><td class="no">skal + 原形</td><td>意志・予定「〜するぞ」</td><td>Jeg skal fange en kappa.</td></tr>
+            <tr><td class="no">vil + 原形</td><td>意志・願望「〜したい」</td><td>Jeg vil bli rik.</td></tr>
+            <tr><td class="no">kommer til å + 原形</td><td>自然な成り行き・予測</td><td>Det kommer til å regne.</td></tr>
+            <tr><td class="no">現在形 + 時の表現</td><td>決まった予定（日常会話）</td><td>I morgen reiser jeg til Oslo.</td></tr>
+          </table>
+          <div class="example">
+            <div class="ex-no">Jeg skal fange en kappa og bli rik over natten!</div>
+            <div class="ex-jp">河童を捕まえて一攫千金を目指すぞ！</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-title">助動詞 <span class="tag">modale hjelpeverb</span></div>
+        <div class="rule-body">
+          <p>助動詞のあとの動詞は原形で、<em>å</em> はつけない。</p>
+          <table class="conj-table">
+            <tr><th>助動詞</th><th>意味</th><th>例</th></tr>
+            <tr><td class="no">kan</td><td>〜できる</td><td>Jeg kan svømme.（泳げる）</td></tr>
+            <tr><td class="no">må</td><td>〜しなければならない</td><td>Du må lese boka.（その本を読まなきゃ）</td></tr>
+            <tr><td class="no">vil</td><td>〜したい・〜するつもり</td><td>Vi vil dra hjem.（帰りたい）</td></tr>
+            <tr><td class="no">skal</td><td>〜するぞ・〜することになっている</td><td>Hun skal komme i morgen.（明日来る予定）</td></tr>
+            <tr><td class="no">bør</td><td>〜すべき</td><td>Du bør sove.（寝たほうがいい）</td></tr>
+          </table>
+          <div class="point">助動詞の現在形も人称で変わらない（<em>jeg kan / du kan / de kan</em>）。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- § 4 語順と否定 -->
+    <section class="grammar-section" id="ordstilling">
+      <div class="section-heading">
+        <div class="section-num">4</div>
+        <h2>語順と否定<span class="section-no">Ordstilling og negasjon</span></h2>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-title">動詞は2番目（V2）<span class="tag">verbal på andreplass</span></div>
+        <div class="rule-body">
+          <p>主節では、何が文頭に来ても、<strong>動詞は2番目</strong>に置く。文頭に時間や場所を出すと、主語は動詞のあとに回る。</p>
+          <div class="example">
+            <div class="ex-no">Jeg spiser fisk i dag.</div>
+            <div class="ex-jp">今日は魚を食べる。（主語が文頭）</div>
+          </div>
+          <div class="example">
+            <div class="ex-no">I dag spiser jeg fisk.</div>
+            <div class="ex-jp">今日は、私は魚を食べる。（時間が文頭 → 動詞 → 主語）</div>
+          </div>
+          <p>疑問詞のない疑問文は、動詞を文頭に置く。</p>
+          <div class="example">
+            <div class="ex-no">Spiser du fisk?</div>
+            <div class="ex-jp">魚を食べる？</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-title">否定 ikke の位置 <span class="tag">negasjon</span></div>
+        <div class="rule-body">
+          <p>主節では <em>ikke</em> は動詞のあとに置く。従属節（<em>at</em> などで始まる節）では、動詞の前に置く。</p>
+          <table class="conj-table">
+            <tr><th>種類</th><th>例</th></tr>
+            <tr><td>主節</td><td><span class="no">Jeg spiser ikke fisk.</span>（私は魚を食べない）</td></tr>
+            <tr><td>従属節</td><td><span class="no">Jeg vet at han ikke spiser fisk.</span>（彼が魚を食べないのを知っている）</td></tr>
+          </table>
+          <div class="point"><em>ikke engang</em>（〜ですらない）は強調の否定。例：<em>Du er ikke engang et menneske.</em></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- § 5 名詞と冠詞 -->
+    <section class="grammar-section" id="substantiv">
+      <div class="section-heading">
+        <div class="section-num">5</div>
+        <h2>名詞の性と冠詞<span class="section-no">Substantiv og artikler</span></h2>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-title">3つの性と定冠詞 <span class="tag">en / ei / et</span></div>
+        <div class="rule-body">
+          <p>名詞は男性・女性・中性に分かれる。定冠詞は名詞のうしろにつく（<em>-en / -a / -et</em>）。</p>
+          <table class="conj-table">
+            <tr><th>性</th><th>不定（1つの）</th><th>定（その）</th><th>複数</th><th>複数・定</th></tr>
+            <tr><td>男性</td><td class="no">en bil</td><td class="no">bilen</td><td class="no">biler</td><td class="no">bilene</td></tr>
+            <tr><td>女性</td><td class="no">ei jente</td><td class="no">jenta</td><td class="no">jenter</td><td class="no">jentene</td></tr>
+            <tr><td>中性</td><td class="no">et hus</td><td class="no">huset</td><td class="no">hus</td><td class="no">husene</td></tr>
+            <tr><td>中性</td><td class="no">et menneske</td><td class="no">mennesket</td><td class="no">mennesker</td><td class="no">menneskene</td></tr>
+          </table>
+          <div class="point">ブークモールでは、女性名詞を男性名詞と同じ <em>en / -en</em> で書いてもよい（<em>en jente / jenten</em>）。性は名詞ごとに覚える。</div>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-title">指示詞 + 名詞 <span class="tag">二重の定</span></div>
+        <div class="rule-body">
+          <p>「その〜」と指すときは、<em>den / det / de</em> を前に置き、名詞も定冠詞の形にする。</p>
+          <div class="example">
+            <div class="ex-no">i det øyeblikket</div>
+            <div class="ex-jp">その瞬間に（det = その、øyeblikket = 瞬間 + 定冠詞）</div>
+          </div>
+          <div class="example">
+            <div class="ex-no">den bilen</div>
+            <div class="ex-jp">あの車</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- § 6 所有詞 -->
+    <section class="grammar-section" id="eiendomsord">
+      <div class="section-heading">
+        <div class="section-num">6</div>
+        <h2>所有詞<span class="section-no">Eiendomsord</span></h2>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-title">名詞のあとに置く <span class="tag">livet mitt</span></div>
+        <div class="rule-body">
+          <p>所有詞は、定冠詞の形の名詞のあとに置くのがふつう。名詞の性に合わせて形が変わる。</p>
+          <table class="conj-table">
+            <tr><th>人称</th><th>男性</th><th>女性</th><th>中性</th><th>複数</th></tr>
+            <tr><td>私の</td><td class="no">min</td><td class="no">mi</td><td class="no">mitt</td><td class="no">mine</td></tr>
+            <tr><td>あなたの</td><td class="no">din</td><td class="no">di</td><td class="no">ditt</td><td class="no">dine</td></tr>
+            <tr><td>私たちの</td><td class="no">vår</td><td class="no">vår</td><td class="no">vårt</td><td class="no">våre</td></tr>
+            <tr><td>彼の / 彼女の</td><td colspan="4"><span class="no">hans / hennes</span>（性・数で変化しない）</td></tr>
+          </table>
+          <div class="example">
+            <div class="ex-no">livet mitt（中性）／ vennen min（男性）／ boka mi（女性）</div>
+            <div class="ex-jp">私の人生 ／ 私の友だち ／ 私の本</div>
+          </div>
+          <div class="point">強調したいときは名詞の前に置く（<em>mitt liv</em>）。このときは名詞は定冠詞なしの形になる。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 新しいセクションはここに追加 -->
+
+  </div><!-- /main-col -->
+
+  <aside class="toc">
+    <div class="toc-inner">
+      <h3>📂 目次</h3>
+      <a href="#presens">現在形</a>
+      <a href="#fortid">過去形と現在完了</a>
+      <a href="#framtid">未来と助動詞</a>
+      <a href="#ordstilling">語順と否定</a>
+      <a href="#substantiv">名詞の性と冠詞</a>
+      <a href="#eiendomsord">所有詞</a>
+    </div>
+  </aside>
+
+</div><!-- /layout -->
+
+<footer>
+  <div class="stripes" aria-hidden="true"></div>
+  <div class="footer-logo">⚓ Mangahavn</div>
+  <div class="footer-links">
+    <a href="index.html">Hjem</a>
+    <a href="translation.html">Oversettelseslogg</a>
+    <a href="blog.html">Dagbok</a>
+    <a href="gallery.html">Galleri</a>
+    <a href="contact.html">Kontakt</a>
+  </div>
+  <p class="small">© 2026 Mangahavn · Laget med ❤️ og litt brunost</p>
+</footer>
+
+<script>
+  const hbBtn = document.getElementById('navHamburger');
+  const hbLinks = document.getElementById('navLinks');
+  hbBtn.addEventListener('click', () => {
+    hbBtn.classList.toggle('open');
+    hbLinks.classList.toggle('open');
+  });
+  hbLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    hbBtn.classList.remove('open');
+    hbLinks.classList.remove('open');
+  }));
+</script>
+</body>
+</html>
